@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | Press & Compress</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <a href="/" class="logo">Press<span>&</span>Compress</a>
+
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <p class="eyebrow">LET'S TALK</p>
+
+            <h1>Feeling under<br>pressure?</h1>
+
+            <p class="description">
+                Unlike your files, your feedback won't get compressed.
+            </p>
+        </section>
+
+        <section class="optimizer">
+            <h2>Send us a message</h2>
+
+            <form id="contact-form" action="/contact" method="POST">
+
+                <label for="name">Your name</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Enter your name"
+                    maxlength="100"
+                    required
+                >
+
+                <label for="email">Email address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    maxlength="254"
+                    required
+                >
+
+                <label for="subject">Subject</label>
+                <select id="subject" name="subject" required>
+                    <option value="feedback">General feedback</option>
+                    <option value="bug">Report a problem</option>
+                    <option value="suggestion">Feature suggestion</option>
+                    <option value="other">Other</option>
+                </select>
+
+                <label for="message">Your message</label>
+                <textarea
+                    id="message"
+                    name="message"
+                    rows="5"
+                    maxlength="2000"
+                    placeholder="Tell us what's on your mind..."
+                    required
+                ></textarea>
+
+                <button type="submit">Send message</button>
+
+                <p class="fun-note">No pressure. Seriously.</p>
+
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>Press & Compress · A simple file optimization project</p>
+    </footer>
+</body>
+</html>

@@ -172,7 +172,7 @@ h1 {
     font-size: 14px;
 }
 
-#images {
+#filess {
     width: 100%;
     padding: 15px;
     background: #f7f5ee;
@@ -228,4 +228,151 @@ footer {
     .optimizer {
         padding: 22px 16px;
     }
+}
+
+/*
+This is for the short animation for the hydraulic press
+*/
+
+.press-top {
+    position: relative;
+    z-index: 1;
+    transition: transform 1.5s ease;
+}
+
+.image-stack {
+    transform-origin: bottom;
+    transition: transform 1.5s ease;
+}
+
+.press.compressing .press-top {
+    transform: translateY(110px);
+}
+
+.press.compressing .image-stack {
+    transform: translateY(15px) scaleY(0.15);
+}
+
+/*
+About page css
+*/
+/* About Page */
+
+.optimizer h2 {
+    color: #214d3b;
+    font-size: 22px;
+    margin-top: 25px;
+}
+
+.optimizer p {
+    line-height: 1.7;
+}
+
+.about-steps {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0 28px;
+}
+
+.step {
+    flex: 1;
+    padding: 15px;
+    background: #e7eee5;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.step h3 {
+    color: #214d3b;
+    font-size: 15px;
+}
+
+.step p {
+    color: #737d75;
+    font-size: 13px;
+}
+
+.formats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.formats span {
+    background: #e7eee5;
+    color: #214d3b;
+    padding: 8px 14px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.fun-note {
+    text-align: center;
+    color: #737d75;
+    font-size: 13px;
+    font-style: italic;
+}
+
+.page-button {
+    display: block;
+    background: #214d3b;
+    color: #ffffff;
+    padding: 14px 18px;
+    border-radius: 8px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+.page-button:hover {
+    background: #376b52;
+}
+
+@media (max-width: 500px) {
+    .about-steps {
+        flex-direction: column;
+    }
+}
+
+/*
+Contact page css
+*/
+
+/* Contact Page */
+
+#contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#contact-form label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+#contact-form input,
+#contact-form select,
+#contact-form textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dce3da;
+    border-radius: 8px;
+    background: #f7f5ee;
+    color: #25352d;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+#contact-form textarea {
+    resize: vertical;
+}
+
+#contact-form input:focus,
+#contact-form select:focus,
+#contact-form textarea:focus {
+    outline: 2px solid #376b52;
 }

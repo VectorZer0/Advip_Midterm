@@ -1,13 +1,57 @@
-
 const uploadForm = document.getElementById('upload-form');
-const imageInput = document.getElementById('images');
+const fileInput = document.getElementById('files');
 const statusMessage = document.getElementById('status');
+const press = document.querySelector('.press');
+const scream = new Audio('/sounds/scream.mp3');
+const crunch = new Audio('/sounds/crunch.mp3');
 
-imageInput.addEventListener('change', () => {
-    const files = imageInput.files;
+let compressionTimer;
+
+function startCompression() {
+    clearTimeout(compressionTimer);
+
+    press.classList.add('compressing');
+
+    crunch.pause();
+    crunch.currentTime = 0;
+
+    scream.currentTime = 0;
+    scream.play().catch(console.error);
+
+    compressionTimer = setTimeout(() => {
+        scream.pause();
+        scream.currentTime = 0;
+
+        crunch.currentTime = 0;
+        crunch.play().catch(console.error);
+
+        compressionTimer = setTimeout(() => {
+            press.classList.remove('compressing');
+        }, 500);
+
+    }, 1500);
+}
+
+function resetCompression() {
+    clearTimeout(compressionTimer);
+
+    press.classList.remove('compressing');
+
+    scream.pause();
+    scream.currentTime = 0;
+
+    crunch.pause();
+    crunch.currentTime = 0;
+}
+
+
+fileInput.addEventListener('change', () => {
+    resetCompression();
+
+    const files = fileInput.files;
 
     if (files.length === 0) {
-        statusMessage.textContent = 'No images selected.';
+        statusMessage.textContent = 'No files selected.';
         return;
     }
 
@@ -18,24 +62,26 @@ imageInput.addEventListener('change', () => {
     }
 
     statusMessage.textContent =
-        files.length + ' image(s) selected: ' + names.join(', ');
+        files.length + ' file(s) selected: ' + names.join(', ');
 });
 
 uploadForm.addEventListener('submit', async (event) => {
     event.preventDefault();
 
-    if (imageInput.files.length === 0) {
-        statusMessage.textContent = 'Please select at least one image.';
+    if (fileInput.files.length === 0) {
+        statusMessage.textContent = 'Please select at least one file.';
         return;
     }
 
     const formData = new FormData();
 
-    for (let i = 0; i < imageInput.files.length; i++) {
-        formData.append('images', imageInput.files[i]);
+    for (let i = 0; i < fileInput.files.length; i++) {
+        formData.append('files', fileInput.files[i]);
     }
 
-    statusMessage.textContent = 'Uploading images...';
+    statusMessage.textContent = 'Uploading files...';
+
+    startCompression();
 
     try {
         const response = await fetch('/upload', {
@@ -53,7 +99,12 @@ uploadForm.addEventListener('submit', async (event) => {
 
         statusMessage.textContent =
             result.message + ' Files: ' + names.join(', ');
+
+        fileInput.value = '';
+
     } catch (error) {
+        resetCompression();
+
         statusMessage.textContent =
             'Upload failed: ' + error.message;
     }

@@ -38,10 +38,10 @@ app.get('/api/info', (req, res) => {
     });
 });
 
-app.post('/upload', upload.array('images', 10), (req, res) => {
+app.post('/upload', upload.array('files', 10), (req, res) => {
     if (!req.files || req.files.length === 0) {
         return res.status(400).json({
-            error: 'Please select at least one image.'
+            error: 'Please select at least one file.'
         });
     }
 
