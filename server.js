@@ -1,3 +1,5 @@
+require('dotenv').config();
+const mongoose = require('mongoose');
 const nunjucks = require('nunjucks');
 const express = require('express');
 const path = require('path');
@@ -49,6 +51,19 @@ app.get('/api/info', (req, res) => {
         message: 'Press & Compress server is running.',
         requestedFormat: format
     });
+});
+
+app.get('/api/getName', (req, res) => {
+    res.set('Access-Control-Allow-Origin', '*');
+    res.json({
+        name: 'Press & Compress'
+    });
+});
+
+app.get('/api/getImage', (req, res) => {
+    res.set('Access-Control-Allow-Origin', '*');
+
+    res.sendFile(path.join(__dirname, 'public', 'webpage.png'));
 });
 
 app.post('/upload', upload.array('files', 10), async (req, res) => {
@@ -207,6 +222,21 @@ app.use((err, req, res, next) => {
         <a href="/">Return Home</a>`);
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-    console.log('Press & Compress running on port ' + PORT);
-});
+async function startServer() {
+    try {
+        await mongoose.connect(process.env.MONGODB_URI, {
+            dbName: 'presscompress'
+        });
+
+        console.log('Connected to MongoDB');
+
+        app.listen(PORT, '0.0.0.0', () => {
+            console.log('Press & Compress running on port ' + PORT);
+        });
+
+    } catch (error) {
+        console.error('MongoDB connection failed:', error.message);
+    }
+}
+
+startServer();
