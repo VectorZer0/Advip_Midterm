@@ -1,0 +1,33 @@
+{% extends "layouts/main.njk" %}
+
+{% block title %}Admin Login | Press & Compress{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <p class="eyebrow">ADMIN ACCESS</p>
+    <h1>Under<br>control.</h1>
+    <p>Sign in to manage Press & Compress.</p>
+</section>
+
+<section class="optimizer">
+    <h2>Admin Login</h2>
+
+    {% if error %}
+        <p>{{ error }}</p>
+    {% endif %}
+
+    <form id="login-form" action="/admin/login" method="POST">
+
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+
+        <button type="submit">Login</button>
+
+    </form>
+</section>
+
+{% endblock %}

@@ -1,3 +1,8 @@
+const { rateLimit } = require('express-rate-limit');
+const bcrypt = require('bcrypt');
+const session = require('express-session');
+const { MongoStore } = require('connect-mongo');
+const User = require('./models/user');
 const Feedback = require('./models/feedback');
 const Compression = require('./models/compression');
 require('dotenv').config();
@@ -20,6 +25,26 @@ const compressedFiles = new Map();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.urlencoded({ extended: true }));
+app.set('trust proxy', 1);
+
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+
+    store: MongoStore.create({
+        mongoUrl: process.env.MONGODB_URI,
+        dbName: 'presscompress'
+    }),
+
+    cookie: {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 60 * 60 * 1000
+    }
+}));
+
 app.use(express.static(path.join(__dirname, 'public'), {
 index: false
 }));
@@ -43,8 +68,146 @@ app.get('/about', (req, res) => {
 });
 
 app.get('/contact', (req, res) => {
-    res.render('contact.njk');
+    res.render('contact.njk', {
+        success: req.query.success === 'true',
+        error: req.query.error === 'true'
+            ? 'Unable to submit feedback. Please check your details.'
+            : null
+    });
 });
+
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    skipSuccessfulRequests: true,
+    message: 'Too many login attempts. Please try again later.'
+});
+
+function requireAdmin(req, res, next) {
+    if (!req.session.userId || req.session.role !== 'admin') {
+        return res.redirect('/admin/login');
+    }
+    next();
+}
+
+app.get('/admin/login', (req, res) => {
+    res.render('login.njk');
+});
+
+app.post('/admin/login', loginLimiter, async (req, res) => {
+    try {
+        const username = req.body.username;
+        const password = req.body.password;
+
+        if (typeof username !== 'string' ||
+            typeof password !== 'string') {
+            return res.status(400).render('login.njk', {
+                error: 'Invalid username or password.'
+            });
+        }
+
+        const user = await User.findOne({
+            username: username,
+            role: 'admin'
+        });
+
+        if (!user) {
+            return res.status(401).render('login.njk', {
+                error: 'Invalid username or password.'
+            });
+        }
+
+        const isMatch = await bcrypt.compare(
+            password, user.passwordHash
+        );
+
+        if (!isMatch) {
+            return res.status(401).render('login.njk', {
+                error: 'Invalid username or password.'
+            });
+        }
+
+        req.session.regenerate((error) => {
+            if (error) {
+                return res.status(500).send('Login failed.');
+            }
+
+            req.session.userId = user._id.toString();
+            req.session.role = user.role;
+
+            req.session.save((error) => {
+                if (error) {
+                    return res.status(500).send('Login failed.');
+                }
+
+                res.redirect(303, '/admin/dashboard');
+            });
+        });
+
+    } catch (error) {
+        console.error(error.message);
+        res.status(500).send('Login failed.');
+    }
+});
+
+app.get('/admin/dashboard', requireAdmin, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+
+    try {
+        const feedbacks = await Feedback.find()
+            .sort({ createdAt: -1 })
+            .limit(20);
+
+        const compressions = await Compression.find()
+            .sort({ createdAt: -1 })
+            .limit(20);
+        
+        const totalFeedbacks = await Feedback.countDocuments();
+        const totalCompressions = await Compression.countDocuments();
+        const stats = await Compression.aggregate([
+            {
+                $group: {
+                    _id: null,
+                    totalOriginalSize: { $sum: "$originalSize" },
+                    totalCompressedSize: { $sum: "$compressedSize" },
+                    averageSaved: { $avg: "$savedPercentage" }
+                }
+            }
+        ]);
+        const totalSaved = stats.length > 0
+        ? stats[0].totalOriginalSize - stats[0].totalCompressedSize
+        : 0;
+
+        const averageSaved = stats.length > 0
+        ? stats[0].averageSaved.toFixed(2)
+        : 0;
+
+        res.render('dashboard.njk', {
+            feedbacks: feedbacks,
+            compressions: compressions,
+            totalFeedbacks: totalFeedbacks,
+            totalCompressions: totalCompressions,
+            totalSaved: (totalSaved / 1024).toFixed(2),
+            averageSaved: averageSaved
+    });     
+
+    } catch (error) {
+        console.error(error.message);
+        res.status(500).send('Unable to load dashboard.');
+    }
+});
+
+app.post('/admin/logout', requireAdmin, (req, res) => {
+    req.session.destroy((error) => {
+        if (error) {
+            return res.status(500).send('Logout failed.');
+        }
+
+        res.clearCookie('connect.sid');
+        res.redirect(303, '/admin/login');
+    });
+});
+
 app.post('/contact', async (req, res) => {
     try {
         const feedback = new Feedback({
@@ -55,17 +218,10 @@ app.post('/contact', async (req, res) => {
         });
 
         await feedback.save();
-
-        res.render('contact.njk', {
-            success: true
-        });
-
+        res.redirect(303, '/contact?success=true');
     } catch (error) {
         console.error(error.message);
-
-        res.render('contact.njk', {
-            error: 'Unable to submit feedback. Please check your details.'
-        });
+        res.redirect(303, '/contact?error=true');
     }
 });
 app.get('/api/info', (req, res) => {
@@ -222,10 +378,6 @@ app.get('/download-all', async (req, res) => {
     }
 
     await archive.finalize();
-});
-
-app.get('/test-error', (req, res, next) => {
-    next(new Error('Test server error'));
 });
 
 app.use((req, res) => {

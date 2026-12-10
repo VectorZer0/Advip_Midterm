@@ -1,0 +1,92 @@
+{% extends "layouts/main.njk" %}
+
+{% block title %}Admin Dashboard | Press & Compress{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <p class="eyebrow">ADMIN CONTROL PANEL</p>
+    <h1>Under<br>control.</h1>
+    <p>Monitor your website activity.</p>
+
+    <form action="/admin/logout" method="POST">
+        <button type="submit">Logout</button>
+    </form>
+</section>
+
+<section class="optimizer">
+    <h2>Website Statistics</h2>
+
+    <div class="dashboard-stats">
+
+        <div class="stat-card">
+            <h3>Images Compressed</h3>
+            <p>{{ totalCompressions }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Space Saved</h3>
+            <p>{{ totalSaved }} KB</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Average Reduction</h3>
+            <p>{{ averageSaved }}%</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Feedback Received</h3>
+            <p>{{ totalFeedbacks }}</p>
+        </div>
+
+    </div>
+</section>
+
+<section class="optimizer">
+    <h2>Recent Feedback</h2>
+
+    {% for feedback in feedbacks %}
+
+        <div class="dashboard-record">
+            <h3>{{ feedback.subject }}</h3>
+            <p><strong>Name:</strong> {{ feedback.name }}</p>
+            <p><strong>Email:</strong> {{ feedback.email }}</p>
+            <p><strong>Message:</strong> {{ feedback.message }}</p>
+        </div>
+
+    {% else %}
+        <p>No feedback received yet.</p>
+    {% endfor %}
+</section>
+
+<section class="optimizer">
+    <h2>Recent Compressions</h2>
+
+    {% for compression in compressions %}
+
+        <div class="dashboard-record">
+            <h3>{{ compression.fileType }}</h3>
+            <p>
+                <strong>Original size:</strong>
+                {{ (compression.originalSize / 1024) | round(2) }} KB
+            </p>
+            <p>
+                <strong>Compressed size:</strong>
+                {{ (compression.compressedSize / 1024) | round(2) }} KB
+            </p>
+            <p>
+                <strong>Quality:</strong>
+                {{ compression.quality }}%
+            </p>
+            <p>
+                <strong>Space saved:</strong>
+                {{ compression.savedPercentage | round(2) }}%
+            </p>
+        </div>
+
+    {% else %}
+        <p>No compression records yet.</p>
+    {% endfor %}
+</section>
+
+{% endblock %}

@@ -1,4 +1,3 @@
-
 * {
     box-sizing: border-box;
 }
@@ -256,7 +255,6 @@ This is for the short animation for the hydraulic press
 /*
 About page css
 */
-/* About Page */
 
 .optimizer h2 {
     color: #214d3b;
@@ -341,22 +339,21 @@ About page css
 Contact page css
 */
 
-/* Contact Page */
-
-#contact-form {
+#contact-form, #login-form {
     display: flex;
     flex-direction: column;
     gap: 14px;
 }
 
-#contact-form label {
+#contact-form label, #login-form label {
     font-weight: bold;
     font-size: 14px;
 }
 
 #contact-form input,
 #contact-form select,
-#contact-form textarea {
+#contact-form textarea,
+#login-form input {
     width: 100%;
     padding: 13px;
     border: 1px solid #dce3da;
@@ -373,7 +370,8 @@ Contact page css
 
 #contact-form input:focus,
 #contact-form select:focus,
-#contact-form textarea:focus {
+#contact-form textarea:focus, 
+#login-form input:focus {
     outline: 2px solid #376b52;
 }
 
@@ -506,4 +504,63 @@ Download All as ZIP button css
 
 .download-all-button:hover {
     background: #376b52;
+}
+
+/* 
+Admin Dashboard 
+*/
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.stat-card {
+    background: #f7f5ee;
+    border: 1px solid #dce3da;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+}
+
+.stat-card h3 {
+    font-size: 14px;
+    color: #376b52;
+    margin-bottom: 10px;
+}
+
+.stat-card p {
+    font-size: 26px;
+    font-weight: bold;
+    color: #214d3b;
+    margin: 0;
+}
+
+.dashboard-record {
+    background: #f7f5ee;
+    border: 1px solid #dce3da;
+    border-radius: 8px;
+    padding: 18px;
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-record h3 {
+    color: #214d3b;
+    margin-bottom: 10px;
+    text-transform: capitalize;
+}
+
+.dashboard-record p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 5px 0;
+}
+
+@media (max-width: 600px) {
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+    }
 }
