@@ -1,3 +1,4 @@
+const Feedback = require('./models/feedback');
 require('dotenv').config();
 const mongoose = require('mongoose');
 const nunjucks = require('nunjucks');
@@ -43,7 +44,29 @@ app.get('/about', (req, res) => {
 app.get('/contact', (req, res) => {
     res.render('contact.njk');
 });
+app.post('/contact', async (req, res) => {
+    try {
+        const feedback = new Feedback({
+            name: req.body.name,
+            email: req.body.email,
+            subject: req.body.subject,
+            message: req.body.message
+        });
 
+        await feedback.save();
+
+        res.render('contact.njk', {
+            success: true
+        });
+
+    } catch (error) {
+        console.error(error.message);
+
+        res.render('contact.njk', {
+            error: 'Unable to submit feedback. Please check your details.'
+        });
+    }
+});
 app.get('/api/info', (req, res) => {
     const format = req.query.format || 'all';
 
