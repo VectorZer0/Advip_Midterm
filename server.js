@@ -1,4 +1,5 @@
 const Feedback = require('./models/feedback');
+const Compression = require('./models/compression');
 require('dotenv').config();
 const mongoose = require('mongoose');
 const nunjucks = require('nunjucks');
@@ -117,6 +118,15 @@ app.post('/upload', upload.array('files', 10), async (req, res) => {
 
             const savedPercentage =
                 ((originalSize - compressedSize) / originalSize) * 100;
+                const compression = new Compression({
+                fileType: file.mimetype,
+                originalSize: originalSize,
+                compressedSize: compressedSize,
+                quality: quality,
+                savedPercentage: savedPercentage
+                });
+
+            await compression.save();
 
             const fileId = crypto.randomUUID();
 
