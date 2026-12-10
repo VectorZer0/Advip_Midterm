@@ -1,0 +1,61 @@
+{% extends "layouts/main.njk" %}
+
+{% block title %}
+    About | Press & Compress
+{% endblock %}
+
+
+{% block content %}
+
+    <section class="hero">
+        <p class="eyebrow">A LITTLE ABOUT US</p>
+        <h1>Big files.<br>Small problems.</h1>
+        <p class="description">
+            We believe files should lose weight,
+            without losing unnecessary quality.
+        </p>
+
+    </section>
+
+    <section class="optimizer">
+        <h2>What is Press & Compress?</h2>
+        <p>
+            Press & Compress is a simple image optimization
+            website designed to reduce the size of images,
+            making them easier to store, share and upload.
+        </p>
+        <h2>How it works</h2>
+        <div class="about-steps">
+            <div class="step">
+                <h3>01. Upload</h3>
+                <p>Choose one or more images.</p>
+            </div>
+
+            <div class="step">
+                <h3>02. Compress</h3>
+                <p>Let our hydraulic press do its magic.</p>
+            </div>
+
+            <div class="step">
+                <h3>03. Download</h3>
+                <p>Get your optimized files.</p>
+            </div>
+        </div>
+
+        <h2>Supported formats</h2>
+        <div class="formats">
+            {% for format in formats %}
+                <span>{{ format }}</span>
+            {% endfor %}
+        </div>
+
+        <p class="fun-note">
+            The only gym where your files lose weight.
+            No cardio. Just compression.
+        </p>
+        <a href="/" class="page-button">
+            Let's compress something
+        </a>
+    </section>
+
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "layouts/main.njk" %}
+
+{% block title %}
+    Contact | Press & Compress
+{% endblock %}
+
+
+{% block content %}
+
+    <section class="hero">
+        <p class="eyebrow">LET'S TALK</p>
+        <h1>Feeling under<br>pressure?</h1>
+        <p class="description">
+            Unlike your files, your feedback won't get compressed.
+        </p>
+    </section>
+
+    <section class="optimizer">
+        <h2>Send us a message</h2>
+
+        {% if success %}
+            <p>Your message has been sent successfully.</p>
+        {% endif %}
+        {% if error %}
+            <p>{{ error }}</p>
+        {% endif %}
+
+        <form id="contact-form" action="/contact" method="POST">
+            <label for="name">Name</label>
+            <input type="text"
+                   id="name"
+                   name="name"
+                   maxlength="100"
+                   placeholder="Enter your name"
+                   required>
+            <label for="email">Email</label>
+            <input type="email"
+                   id="email"
+                   name="email"
+                   maxlength="254"
+                   placeholder="Enter your email"
+                   required>
+
+            <label for="subject">Subject</label>
+            <select id="subject" name="subject" required>
+                <option value="feedback">General feedback</option>
+                <option value="bug">Report a problem</option>
+                <option value="suggestion">Feature suggestion</option>
+                <option value="other">Other</option>
+            </select>
+
+            <label for="message">Message</label>
+            <textarea id="message"
+                      name="message"
+                      rows="5"
+                      maxlength="2000"
+                      placeholder="Tell us what's on your mind..."
+                      required></textarea>
+
+            <button type="submit">Send message</button>
+        </form>
+        <p class="fun-note">
+            No pressure. Seriously.
+        </p>
+    </section>
+
+{% endblock %}

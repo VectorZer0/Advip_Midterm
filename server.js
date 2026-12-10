@@ -1,13 +1,24 @@
-
+const nunjucks = require('nunjucks');
 const express = require('express');
 const path = require('path');
 const multer = require('multer');
+const { compressImage } = require('./utils/imageProcessor');
+const crypto = require('crypto');
+
 
 const app = express();
+nunjucks.configure(path.join(__dirname, 'views'), {
+    autoescape: true,
+    express: app,
+    noCache: true
+});
+const compressedFiles = new Map();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), {
+index: false
+}));
 
 const upload = multer({
     storage: multer.memoryStorage(),
@@ -18,15 +29,17 @@ const upload = multer({
 });
 
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+    res.render('index.njk');
 });
 
 app.get('/about', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'about.html'));
+    res.render('about.njk', {
+        formats: ['JPG', 'JPEG', 'PNG', 'SVG', 'GIF', 'WEBP']
+    });
 });
 
 app.get('/contact', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'contact.html'));
+    res.render('contact.njk');
 });
 
 app.get('/api/info', (req, res) => {
@@ -38,22 +51,129 @@ app.get('/api/info', (req, res) => {
     });
 });
 
-app.post('/upload', upload.array('files', 10), (req, res) => {
+app.post('/upload', upload.array('files', 10), async (req, res) => {
+
     if (!req.files || req.files.length === 0) {
         return res.status(400).json({
             error: 'Please select at least one file.'
         });
     }
 
-    const files = req.files.map((file) => ({
-        name: file.originalname,
-        size: file.size
-    }));
+    const quality = Number(req.body.quality ?? 75);
 
-    res.json({
-        message: 'Files uploaded successfully.',
-        files: files
+    if (!Number.isInteger(quality) || quality < 10 || quality > 100) {
+        return res.status(400).json({
+            error: 'Quality must be an integer between 10 and 100.'
+        });
+    }
+
+    try {
+        const files = [];
+
+        for (const file of req.files) {
+
+            const compressedBuffer = await compressImage(file, quality);
+
+            const originalSize = file.size;
+            const compressedSize = compressedBuffer.length;
+
+            const savedPercentage =
+                ((originalSize - compressedSize) / originalSize) * 100;
+
+            const fileId = crypto.randomUUID();
+
+            compressedFiles.set(fileId, {
+                buffer: compressedBuffer,
+                name: 'compressed-' + file.originalname
+            });
+
+            setTimeout(() => {
+                compressedFiles.delete(fileId);
+            }, 5 * 60 * 1000);
+
+            files.push({
+                name: file.originalname,
+                originalSize: originalSize,
+                compressedSize: compressedSize,
+                savedPercentage: savedPercentage.toFixed(2),
+                downloadUrl: '/download/' + fileId
+            });
+        }
+
+        res.json({
+            message: 'Files compressed successfully.',
+            files: files
+        });
+
+    } catch (error) {
+        console.error(error.message);
+
+        res.status(500).json({
+            error: 'File compression failed.'
+        });
+    }
+});
+
+app.get('/download/:id', (req, res) => {
+
+    const fileId = req.params.id;
+
+    const file = compressedFiles.get(fileId);
+
+    if (!file) {
+        return res.status(404).send(
+            'File not found or download has expired.'
+        );
+    }
+
+    res.attachment(file.name);
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.send(file.buffer);
+});
+app.get('/download-all', async (req, res) => {
+
+    const ids = String(req.query.ids || '').split(',');
+
+    if (ids.length > 50) {
+        return res.status(400).send('Too many files.');
+    }
+    const files = [];
+
+    for (const id of ids) {
+        const file = compressedFiles.get(id);
+        if (!file) {
+            return res.status(404).send(
+                'File not found or download has expired.'
+            );
+        }
+        files.push(file);
+    }
+
+    const { ZipArchive } = await import('archiver');
+    const archive = new ZipArchive({
+        store: true
     });
+
+    archive.on('error', (error) => {
+        console.error(error.message);
+        if (!res.headersSent) {
+            res.status(500).send('ZIP creation failed.');
+        } else {
+            res.destroy(error);
+        }
+    });
+
+    res.attachment('compressed-files.zip');
+    archive.pipe(res);
+
+    for (let i = 0; i < files.length; i++) {
+        const safeName = files[i].name.replace(/[\\/]/g, '_');
+        archive.append(files[i].buffer, {
+            name: (i + 1) + '-' + safeName
+        });
+    }
+
+    await archive.finalize();
 });
 
 app.get('/test-error', (req, res, next) => {
@@ -84,8 +204,7 @@ app.use((err, req, res, next) => {
     res.status(500).send(`
         <h1>500 - Server Error</h1>
         <p>Something went wrong. Please try again.</p>
-        <a href="/">Return Home</a>
-    `);
+        <a href="/">Return Home</a>`);
 });
 
 app.listen(PORT, '0.0.0.0', () => {

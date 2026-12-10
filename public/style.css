@@ -376,3 +376,134 @@ Contact page css
 #contact-form textarea:focus {
     outline: 2px solid #376b52;
 }
+
+/* 
+Quality slider for files compressions 
+*/
+
+.quality-control {
+    background: #f7f5ee;
+    padding: 18px;
+    border-radius: 8px;
+}
+
+#quality {
+    width: 100%;
+    accent-color: #214d3b;
+    cursor: pointer;
+    margin: 15px 0;
+}
+
+#quality-value {
+    color: #214d3b;
+    font-weight: bold;
+}
+
+.quality-labels {
+    display: flex;
+    justify-content: space-between;
+    color: #737d75;
+    font-size: 12px;
+}
+
+/* 
+Compression Results 
+*/
+
+#results {
+    margin: 30px auto;
+    max-width: 600px;
+}
+
+#results h2 {
+    color: #214d3b;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.result-card {
+    background: #ffffff;
+    border: 1px solid #dce3da;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 15px;
+}
+
+.result-card h3 {
+    color: #214d3b;
+    margin-top: 0;
+    overflow-wrap: anywhere;
+}
+
+.result-card p {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.saved-percentage {
+    color: #214d3b;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.compression-bar {
+    width: 100%;
+    height: 10px;
+    background: #e7eee5;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+.compression-fill {
+    height: 100%;
+    background: #376b52;
+    border-radius: 10px;
+}
+
+.download-button {
+    display: block;
+    background: #214d3b;
+    color: #ffffff;
+    text-align: center;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 14px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+.download-button:hover {
+    background: #376b52;
+}
+
+.download-note {
+    color: #737d75;
+    text-align: center;
+    font-size: 12px;
+}
+
+#upload-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* 
+Download All as ZIP button css
+*/
+
+.download-all-button {
+    display: block;
+    background: #214d3b;
+    color: #ffffff;
+    padding: 16px;
+    border-radius: 8px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.download-all-button:hover {
+    background: #376b52;
+}

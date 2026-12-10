@@ -1,0 +1,76 @@
+{% extends "layouts/main.njk" %}
+
+{% block title %}
+    Press & Compress | File Optimizer
+{% endblock %}
+
+
+{% block content %}
+
+    <section class="hero">
+        <p class="eyebrow">SIMPLE FILE OPTIMIZATION</p>
+        <h1>Less size.<br>More space.</h1>
+        <p class="description">
+            Compress your images and make them easier to store,
+            share and upload.
+        </p>
+    </section>
+
+
+    <section class="optimizer">
+        <div class="press">
+            <div class="press-top"></div>
+            <div class="press-chamber">
+
+                <div class="image-stack">
+                    <span>JPG</span>
+                    <span>PNG</span>
+                    <span>SVG</span>
+                </div>
+            </div>
+            <div class="press-base"></div>
+        </div>
+
+        <form id="upload-form">
+            <label for="files">Choose your images</label>
+
+            <input type="file"
+                   id="files"
+                   name="files"
+                   accept=".jpg,.jpeg,.png,.svg,.gif,.webp"
+                   multiple
+                   required>
+
+            <div class="quality-control">
+                <label for="quality">
+                    Compression quality:
+                    <span id="quality-value">75%</span>
+                </label>
+
+                <input type="range"
+                       id="quality"
+                       name="quality"
+                       min="10"
+                       max="100"
+                       step="5"
+                       value="75">
+                <div class="quality-labels">
+                    <span>Smaller size</span>
+                    <span>Higher quality</span>
+                </div>
+            </div>
+
+            <button type="submit">Optimize files</button>
+            <p id="status" aria-live="polite">
+                Your files will appear here after selection.
+            </p>
+        </form>
+    </section>
+
+    <section id="results" aria-live="polite"></section>
+{% endblock %}
+
+
+{% block scripts %}
+    <script src="/script.js"></script>
+{% endblock %}
